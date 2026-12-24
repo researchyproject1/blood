@@ -303,9 +303,10 @@ function viewQuestion(id){
     var ans=answerOf(q);
     if(q.sug){
       var pg=q.sug.page?(' · الكتاب صفحة '+q.sug.page):'';
-      fb.innerHTML='<div class="ansbox sug"><span class="sugtag">اقتراح</span> '+
-        (q.sug.t?('<b style="direction:ltr;display:inline-block">'+esc(q.sug.k)+') '+esc(q.sug.t)+'</b>'):'')+
-        pg+'<div style="margin-top:6px">ده اقتراح مني مش إجابة من الملفات. '+esc(q.sug.note||'')+'</div></div>';
+      fb.innerHTML='<div class="ansbox sug"><span class="sugtag">اقتراح</span>'+
+        (q.sug.t?('<div style="direction:ltr;text-align:left;margin-top:8px"><b>'+esc(q.sug.k)+') '+esc(q.sug.t)+'</b></div>'):'')+
+        (pg?'<div style="margin-top:6px">'+pg+'</div>':'')+
+        '<div style="margin-top:6px">ده اقتراح مني مش إجابة من الملفات. '+esc(q.sug.note||'')+'</div></div>';
     } else if(ans){
       fb.innerHTML='<div class="ansbox '+(st.ok?'ok':'no')+'">'+(st.ok?'إجابة صح: ':'الإجابة الصح: ')+
         '<b style="direction:ltr;display:inline-block">'+esc(ans.k)+') '+esc(ans.t)+'</b>'+(q.conflict?' <span style="font-size:12px">(الملفات مختلفة — شوف الـ •)</span>':'')+'</div>';
@@ -332,9 +333,37 @@ function viewQuestion(id){
     prev.onclick=function(){ if(deck.i>0){ deck.i--; go('#/q/'+deck.ids[deck.i]); } };
     next.onclick=function(){ if(deck.i<deck.ids.length-1){ deck.i++; go('#/q/'+deck.ids[deck.i]); } };
     var qt=document.getElementById('quit'); if(qt) qt.onclick=function(){ var b=deck.back; deck=null; go(b||'#/'); };
+    if(deck.exam){
+      var rb=document.createElement('button'); rb.className='btn gold'; rb.textContent='اعرض النتيجة';
+      rb.onclick=function(){ var d=deck; showResult(d); };
+      document.querySelector('.actions').appendChild(rb);
+    }
   } else { prev.style.display='none'; next.style.display='none'; }
 }
 
+function showResult(d){
+  var ids=d.ids, ok=0, ansd=0, wrong=[];
+  ids.forEach(function(id){ var a=S.a[id]; if(a){ ansd++; if(a.ok) ok++; else wrong.push(id); } });
+  var h='<h1>نتيجة الجلسة</h1><p class="lead">'+esc(d.title)+'</p>';
+  h+='<div class="grid"><div class="card"><h3>جاوبت</h3><div class="big">'+ansd+'</div><p>من '+ids.length+' سؤال</p></div>';
+  h+='<div class="card"><h3>صح</h3><div class="big">'+ok+'</div><p>'+(ansd?Math.round(ok*100/ansd):0)+'% من اللي جاوبته</p></div>';
+  h+='<div class="card"><h3>غلط</h3><div class="big">'+wrong.length+'</div><p>اتضافوا للسلة</p></div></div>';
+  if(wrong.length){
+    h+='<h2>اللي غلطت فيه</h2><div class="list">';
+    wrong.forEach(function(id){ var q=Q[id]; h+='<div class="row" data-q="'+id+'"><span class="n">'+qnum(q)+'</span><span class="t">'+esc(q.q).slice(0,130)+'</span><button class="dot" data-dot="'+id+'">•</button></div>'; });
+    h+='</div>';
+  }
+  h+='<div class="filters" style="margin-top:14px"><button class="btn primary" id="backB">رجوع</button></div><div id="srcHost"></div>';
+  app.innerHTML=h;
+  document.getElementById('backB').onclick=function(){ go(d.back||'#/'); };
+  Array.prototype.forEach.call(app.querySelectorAll('.row'),function(r){
+    r.onclick=function(ev){ if(ev.target.hasAttribute('data-dot')) return; var id=r.getAttribute('data-q');
+      deck={ids:ids,i:ids.indexOf(id),title:d.title,back:d.back,exam:d.exam}; go('#/q/'+id); };
+  });
+  Array.prototype.forEach.call(app.querySelectorAll('[data-dot]'),function(b){
+    b.onclick=function(ev){ ev.stopPropagation(); showSrc(b.getAttribute('data-dot')); };
+  });
+}
 function viewBasket(){
   var ids=S.b.slice();
   var h='<h1>السلة</h1><p class="lead">كل سؤال غلطت فيه بيتضاف هنا لوحده، وأي سؤال تقدر تضيفه بنفسك من صفحته.</p>';
