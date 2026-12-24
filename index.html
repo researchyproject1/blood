@@ -40,7 +40,7 @@ main{padding:22px 0 40px;min-height:60vh}
 h1{font-size:24px;line-height:1.25;margin:0 0 6px;color:var(--navy)}
 h2{font-size:18px;margin:24px 0 10px;color:var(--navy)}
 p.lead{color:var(--muted);margin:0 0 18px;font-size:14.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
 .card h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
 .card .en{color:var(--muted);font-size:12.5px;direction:ltr;text-align:right}
@@ -303,7 +303,7 @@ function viewQuestion(id){
     var ans=answerOf(q);
     if(q.sug){
       var pg=q.sug.page?(' · الكتاب صفحة '+q.sug.page):'';
-      fb.innerHTML='<div class="ansbox sug"><span class="sugtag">اقتراح</span>'+
+      fb.innerHTML='<div class="ansbox sug"><span class="sugtag">اقتراح</span> '+
         (q.sug.t?('<b style="direction:ltr;display:inline-block">'+esc(q.sug.k)+') '+esc(q.sug.t)+'</b>'):'')+
         pg+'<div style="margin-top:6px">ده اقتراح مني مش إجابة من الملفات. '+esc(q.sug.note||'')+'</div></div>';
     } else if(ans){
